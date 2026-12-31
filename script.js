@@ -1,4 +1,3 @@
-
 'use strict';
 
 // ======================================================
@@ -113,7 +112,7 @@ function ready() {
     return true;
   }
 
-  $('hint').textContent = 'Type your friend’s name first.';
+  $('hint').textContent = 'कृपया पहले अपने दोस्त का नाम लिखें।';
   name.focus();
 
   return false;
@@ -241,23 +240,19 @@ function startMusic() {
     return;
   }
 
-  // Do not restart music if it is already playing.
   if (!partyMusic.paused) {
     musicPlaying = true;
     return;
   }
 
-  // Prevent duplicate simultaneous playback requests.
   if (musicStartPending) return;
 
   partyMusic.volume = 0.5;
-
   musicStartPending = true;
 
   let playback;
 
   try {
-    // Important: call play directly during user interaction.
     playback = partyMusic.play();
   } catch (error) {
     musicStartPending = false;
@@ -289,9 +284,6 @@ function startMusic() {
         'Party music playback failed:',
         error
       );
-
-      // Keep listeners active so another user interaction
-      // can retry playback.
     });
 }
 
@@ -339,7 +331,6 @@ function removeMusicUnlockListeners() {
   );
 }
 
-// Try again after genuine user interaction.
 window.addEventListener(
   'pointerdown',
   unlockCelebrationAudio
@@ -360,8 +351,6 @@ window.addEventListener(
   unlockCelebrationAudio
 );
 
-
-// Keep track of the actual music state.
 if (partyMusic) {
   partyMusic.addEventListener('play', () => {
     musicPlaying = true;
@@ -424,7 +413,6 @@ function playCelebrationAudio() {
 function light() {
   if (lit || !ready()) return;
 
-  // Start music while the visitor is interacting.
   startMusic();
 
   lit = true;
@@ -502,8 +490,6 @@ function launchRocket() {
   $('spark').setAttribute('hidden', '');
   $('flame').setAttribute('hidden', '');
 }
-
-
 // ======================================================
 // 12. FIREWORKS
 // ======================================================
@@ -554,11 +540,11 @@ function celebrate() {
 
   later(() => {
     $('title').textContent =
-      `Happy New Year ${year}, ${$('name').value.trim()}!`;
+      `नव वर्ष ${year} की हार्दिक शुभकामनाएँ, ${$('name').value.trim()}!`;
 
     $('text').textContent =
       $('wish').value.trim() ||
-      'May your year be full of good health, joy and success.';
+      'आपका नया साल अच्छे स्वास्थ्य, खुशियों और सफलता से भरा हो।';
 
     $('msg').style.display = 'block';
   }, 600);
@@ -581,7 +567,7 @@ function draw() {
     rocket.velocity += 0.25;
     rocket.y -= rocket.velocity;
 
-    // Rocket exhaust trail.
+    // रॉकेट की आग का निशान
     const trail = ctx.createLinearGradient(
       rocket.x,
       rocket.y + 8,
@@ -616,7 +602,7 @@ function draw() {
     ctx.closePath();
     ctx.fill();
 
-    // Rocket body.
+    // रॉकेट का मुख्य भाग
     ctx.save();
 
     ctx.translate(rocket.x, rocket.y);
@@ -676,7 +662,7 @@ function draw() {
 
     ctx.restore();
 
-    // Rocket embers.
+    // रॉकेट से निकलती चिंगारियाँ
     for (let i = 0; i < 3; i++) {
       parts.push({
         x: rocket.x + (Math.random() - 0.5) * 9,
@@ -698,7 +684,7 @@ function draw() {
     }
   }
 
-  // Update firework particles.
+  // आतिशबाजी के कणों को अपडेट करना
   parts = parts.filter(particle => particle.life > 0);
 
   for (const particle of parts) {
@@ -791,8 +777,6 @@ $('box').onkeydown = event => {
     light();
   }
 };
-
-
 // ======================================================
 // 15. PERSONAL GREETING LINKS
 // ======================================================
@@ -843,16 +827,16 @@ async function copyText(inputId, hintId) {
       await navigator.clipboard.writeText(field.value);
 
       target.textContent =
-        '✓ Link copied! Send it to your friend.';
+        '✓ लिंक कॉपी हो गया! इसे अपने दोस्त को भेजें।';
     } else {
       target.textContent =
-        'Link selected. Copy it and send it to your friend.';
+        'लिंक चुन लिया गया है। इसे कॉपी करके अपने दोस्त को भेजें।';
     }
   } catch (error) {
     console.warn('Clipboard copy failed:', error);
 
     target.textContent =
-      'Link selected. Copy it and send it to your friend.';
+      'लिंक चुन लिया गया है। इसे कॉपी करके अपने दोस्त को भेजें।';
   }
 }
 
@@ -871,8 +855,8 @@ $('make').onclick = () => {
     location.protocol === 'file:' ||
     location.hostname === 'localhost' ||
     location.hostname === '127.0.0.1'
-      ? 'Link created for preview. Publish this page online before sharing it.'
-      : 'Your friend’s personal link is ready. Copy it and send it!';
+      ? 'लिंक बन गया है। इसे शेयर करने से पहले वेबसाइट ऑनलाइन प्रकाशित करें।'
+      : 'आपके दोस्त के लिए व्यक्तिगत शुभकामना लिंक तैयार है। इसे कॉपी करके भेजें!';
 };
 
 $('copyLink').onclick = () => {
@@ -905,10 +889,10 @@ function load() {
   $('copyLink').hidden = true;
 
   $('form').querySelector('h1').textContent =
-    `A New Year rocket for you, ${$('name').value}!`;
+    `आपके लिए नए साल का खास रॉकेट, ${$('name').value}!`;
 
   $('introText').textContent =
-    `Please light the rocket, ${$('name').value}, to see your surprise!`;
+    `${$('name').value}, अपना सरप्राइज़ देखने के लिए रॉकेट जलाएँ!`;
 
   $('launchButton').hidden = true;
 
@@ -964,15 +948,15 @@ $('again').onclick = () => {
     $('form').hidden = false;
 
     $('form').querySelector('h1').textContent =
-      'Light up their 2027';
+      'अपने दोस्त के लिए 2027 को खास बनाएँ';
 
     $('introText').textContent =
-      'A little spark, a big wish, and a celebration made just for someone special.';
+      'एक छोटी सी चिंगारी, एक प्यारी सी शुभकामना और किसी खास के लिए एक यादगार जश्न।';
 
     $('launchButton').hidden = false;
 
     $('hint').textContent =
-      'Enter another friend’s name to make a new greeting.';
+      'नए शुभकामना संदेश के लिए अपने दूसरे दोस्त का नाम लिखें।';
 
     gift = false;
 
@@ -992,7 +976,7 @@ $('again').onclick = () => {
     $('copyLink').hidden = true;
 
     $('hint').textContent =
-      'Enter your friend’s name, then create a personal link.';
+      'अपने दोस्त का नाम लिखें और उसके लिए व्यक्तिगत शुभकामना लिंक बनाएँ।';
 
     $('name').focus();
   }
@@ -1019,7 +1003,7 @@ $('createForward').onclick = () => {
     $('nextName').focus();
 
     $('nextName').placeholder =
-      'Please enter a friend’s name';
+      'कृपया अपने दोस्त का नाम लिखें';
 
     return;
   }
@@ -1033,7 +1017,7 @@ $('createForward').onclick = () => {
   $('copyForward').hidden = false;
 
   $('forwardHint').textContent =
-    'Your next friend’s greeting link is ready.';
+    'आपके अगले दोस्त के लिए शुभकामना लिंक तैयार है!';
 };
 
 $('copyForward').onclick = () => {
