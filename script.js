@@ -58,9 +58,19 @@ function playAudioFromStart(player, volume=1) {
 }
 
 function startMusic() {
-  if (musicPlaying) return;
-  musicPlaying = true;
-  playAudioFromStart(partyMusic, 0.38);
+  if (!partyMusic || !partyMusic.paused) return;
+
+  partyMusic.volume = 0.5;
+
+  partyMusic.play()
+    .then(() => {
+      musicPlaying = true;
+      console.log("Party music started successfully!");
+    })
+    .catch(error => {
+      musicPlaying = false;
+      console.log("Party music error:", error);
+    });
 }
 
 function stopMusic() {
