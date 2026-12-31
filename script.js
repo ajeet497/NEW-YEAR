@@ -94,6 +94,33 @@ function unlockCelebrationAudio() {
 window.addEventListener('pointerdown', unlockCelebrationAudio, {passive:true});
 window.addEventListener('touchstart', unlockCelebrationAudio, {passive:true});
 window.addEventListener('keydown', unlockCelebrationAudio);
+// Manual sound control
+$('soundButton').addEventListener('click', async () => {
+  const button = $('soundButton');
+
+  if (!partyMusic) {
+    button.textContent = 'Audio file not found';
+    return;
+  }
+
+  if (!partyMusic.paused) {
+    partyMusic.pause();
+    musicPlaying = false;
+    button.textContent = '🔊 Turn sound on';
+    return;
+  }
+
+  try {
+    partyMusic.volume = 0.5;
+    await partyMusic.play();
+
+    musicPlaying = true;
+    button.textContent = '🔇 Turn sound off';
+  } catch (error) {
+    console.error('Music playback error:', error);
+    button.textContent = 'Unable to play music';
+  }
+});
 
 function light(){
   if(lit||!ready())return;
