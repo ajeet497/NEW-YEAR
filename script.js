@@ -23,6 +23,7 @@ const scene = $('scene');
 const match = $('match');
 
 const date = new Date();
+
 const year = date.getMonth() === 11
   ? date.getFullYear() + 1
   : date.getFullYear();
@@ -40,13 +41,22 @@ let audioContext = null;
 let gift = false;
 let made = '';
 
+
+// ======================================================
+// 2. AUDIO ELEMENTS
+// ======================================================
+
 const partyMusic = $('partyMusic');
 const crowdCheering = $('crowdCheering');
 const childGreeting = $('childGreeting');
 
+let musicPlaying = false;
+let musicStartPending = false;
+let celebrationAudioStarted = false;
+
 
 // ======================================================
-// 2. CANVAS SIZE
+// 3. CANVAS SIZE
 // ======================================================
 
 function resizeCanvas() {
@@ -66,7 +76,7 @@ const later = (callback, delay) => {
 
 
 // ======================================================
-// 3. SVG HELPERS
+// 4. SVG HELPERS
 // ======================================================
 
 function moveMatch(x, y, rotation = 0) {
@@ -93,7 +103,7 @@ function toSvg(event) {
 
 
 // ======================================================
-// 4. FORM VALIDATION
+// 5. FORM VALIDATION
 // ======================================================
 
 function ready() {
@@ -111,7 +121,7 @@ function ready() {
 
 
 // ======================================================
-// 5. SOUND EFFECTS
+// 6. AUDIO CONTEXT AND SOUND EFFECTS
 // ======================================================
 
 function wakeAudioContext() {
@@ -222,12 +232,90 @@ function boom() {
 
 
 // ======================================================
-// 6. BACKGROUND PARTY MUSIC
+// 7. BACKGROUND PARTY MUSIC
 // ======================================================
 
-let musicPlaying = false;
-let musicStartPending = false;
-let celebrationAudioStarted = false;
+function startMusic() {
+  if (!partyMusic) {
+    console.warn('Party music element not found.');
+    return;
+  }
+
+  // Do not restart music if it is already playing.
+  if (!partyMusic.paused) {
+    musicPlaying = true;
+    return;
+  }
+
+  // Prevent duplicate simultaneous playback requests.
+  if (musicStartPending) return;
+
+  partyMusic.volume = 0.5;
+
+  musicStartPending = true;
+
+  let playback;
+
+  try {
+    // Important: call play directly during user interaction.
+    playback = partyMusic.play();
+  } catch (error) {
+    musicStartPending = false;
+    musicPlaying = false;
+
+    console.error('Party music error:', error);
+    return;
+  }
+
+  if (!playback || typeof playback.then !== 'function') {
+    musicStartPending = false;
+    return;
+  }
+
+  playback
+    .then(() => {
+      musicPlaying = true;
+      musicStartPending = false;
+
+      console.log('Party music started successfully!');
+
+      removeMusicUnlockListeners();
+    })
+    .catch(error => {
+      musicPlaying = false;
+      musicStartPending = false;
+
+      console.error(
+        'Party music playback failed:',
+        error
+      );
+
+      // Keep listeners active so another user interaction
+      // can retry playback.
+    });
+}
+
+function stopMusic() {
+  musicPlaying = false;
+  musicStartPending = false;
+
+  [
+    partyMusic,
+    crowdCheering,
+    childGreeting
+  ].forEach(player => {
+    if (player) player.pause();
+  });
+}
+
+
+// ======================================================
+// 8. MOBILE AUDIO UNLOCK
+// ======================================================
+
+function unlockCelebrationAudio() {
+  startMusic();
+}
 
 function removeMusicUnlockListeners() {
   window.removeEventListener(
@@ -251,93 +339,7 @@ function removeMusicUnlockListeners() {
   );
 }
 
-function startMusic() {
-  if (!partyMusic) {
-    console.warn('Party music element was not found.');
-    return;
-  }
-
-  // Already playing or waiting for a playback result.
-  if (!partyMusic.paused || musicStartPending) {
-    return;
-  }
-
-  partyMusic.volume = 0.5;
-  musicStartPending = true;
-
-  // Do not reset currentTime. This is background music.
-  // Calling play() directly from a user interaction is
-  // important for mobile browser autoplay restrictions.
-
-  const playback = partyMusic.play();
-
-  if (!playback || typeof playback.then !== 'function') {
-    musicStartPending = false;
-    return;
-  }
-
-  playback
-    .then(() => {
-      musicPlaying = true;
-      musicStartPending = false;
-
-      console.log('Party music started successfully!');
-
-      // Remove retry listeners only after successful playback.
-      removeMusicUnlockListeners();
-    })
-    .catch(error => {
-      musicPlaying = false;
-      musicStartPending = false;
-
-      console.warn(
-        'Party music playback was blocked:',
-        error
-      );
-
-      // Keep the interaction listeners active.
-      // The next user interaction will retry playback.
-    });
-}
-
-function stopMusic() {
-  musicPlaying = false;
-  musicStartPending = false;
-
-  [
-    partyMusic,
-    crowdCheering,
-    childGreeting
-  ].forEach(player => {
-    if (player) {
-      player.pause();
-    }
-  });
-}
-
-// Keep the music state accurate.
-if (partyMusic) {
-  partyMusic.addEventListener('play', () => {
-    musicPlaying = true;
-  });
-
-  partyMusic.addEventListener('pause', () => {
-    musicPlaying = false;
-  });
-
-  partyMusic.addEventListener('error', () => {
-    console.error(
-      'Party music file could not be loaded:',
-      partyMusic.currentSrc
-    );
-  });
-}
-
-function unlockCelebrationAudio() {
-  startMusic();
-}
-
-// Retry after genuine user interactions.
+// Try again after genuine user interaction.
 window.addEventListener(
   'pointerdown',
   unlockCelebrationAudio
@@ -359,8 +361,27 @@ window.addEventListener(
 );
 
 
+// Keep track of the actual music state.
+if (partyMusic) {
+  partyMusic.addEventListener('play', () => {
+    musicPlaying = true;
+  });
+
+  partyMusic.addEventListener('pause', () => {
+    musicPlaying = false;
+  });
+
+  partyMusic.addEventListener('error', () => {
+    console.error(
+      'Party music file could not load:',
+      partyMusic.currentSrc
+    );
+  });
+}
+
+
 // ======================================================
-// 7. CELEBRATION AUDIO
+// 9. CELEBRATION AUDIO
 // ======================================================
 
 function playAudioFromStart(player, volume = 1) {
@@ -397,13 +418,13 @@ function playCelebrationAudio() {
 
 
 // ======================================================
-// 8. LIGHT THE MATCH AND START THE ROCKET
+// 10. LIGHT THE MATCH
 // ======================================================
 
 function light() {
   if (lit || !ready()) return;
 
-  // Start music directly during the user's interaction.
+  // Start music while the visitor is interacting.
   startMusic();
 
   lit = true;
@@ -458,6 +479,11 @@ function light() {
   requestAnimationFrame(burn);
 }
 
+
+// ======================================================
+// 11. ROCKET LAUNCH
+// ======================================================
+
 function launchRocket() {
   const rect = $('rocket').getBoundingClientRect();
 
@@ -479,7 +505,7 @@ function launchRocket() {
 
 
 // ======================================================
-// 9. FIREWORKS
+// 12. FIREWORKS
 // ======================================================
 
 function burst(px, py) {
@@ -540,7 +566,7 @@ function celebrate() {
 
 
 // ======================================================
-// 10. ANIMATION LOOP
+// 13. ANIMATION LOOP
 // ======================================================
 
 function draw() {
@@ -709,7 +735,7 @@ requestAnimationFrame(draw);
 
 
 // ======================================================
-// 11. MATCH AND ROCKET INTERACTIONS
+// 14. MATCH INTERACTIONS
 // ======================================================
 
 $('form').onsubmit = event => {
@@ -768,7 +794,7 @@ $('box').onkeydown = event => {
 
 
 // ======================================================
-// 12. PERSONAL GREETING LINKS
+// 15. PERSONAL GREETING LINKS
 // ======================================================
 
 const hex = string => {
@@ -795,7 +821,7 @@ function makeUrl(name, wish) {
 
 
 // ======================================================
-// 13. COPY LINK
+// 16. COPY LINK
 // ======================================================
 
 async function copyText(inputId, hintId) {
@@ -806,7 +832,11 @@ async function copyText(inputId, hintId) {
 
   field.focus();
   field.select();
-  field.setSelectionRange(0, field.value.length);
+
+  field.setSelectionRange(
+    0,
+    field.value.length
+  );
 
   try {
     if (navigator.clipboard && window.isSecureContext) {
@@ -851,7 +881,7 @@ $('copyLink').onclick = () => {
 
 
 // ======================================================
-// 14. LOAD PERSONAL GREETING
+// 17. LOAD PERSONAL GREETING
 // ======================================================
 
 function load() {
@@ -892,7 +922,7 @@ load();
 
 
 // ======================================================
-// 15. PLAY AGAIN
+// 18. PLAY AGAIN
 // ======================================================
 
 $('again').onclick = () => {
@@ -900,6 +930,7 @@ $('again').onclick = () => {
   timers = [];
 
   parts = [];
+
   lit = false;
   rocket = null;
   drag = false;
@@ -969,7 +1000,7 @@ $('again').onclick = () => {
 
 
 // ======================================================
-// 16. FORWARD GREETING
+// 19. FORWARD GREETING
 // ======================================================
 
 $('showForward').onclick = () => {
@@ -986,6 +1017,7 @@ $('createForward').onclick = () => {
 
   if (!name) {
     $('nextName').focus();
+
     $('nextName').placeholder =
       'Please enter a friend’s name';
 
@@ -1010,7 +1042,7 @@ $('copyForward').onclick = () => {
 
 
 // ======================================================
-// 17. CITY SKYLINE
+// 20. CITY SKYLINE
 // ======================================================
 
 let city = '';
