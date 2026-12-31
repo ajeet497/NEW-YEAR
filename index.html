@@ -1,14 +1,17 @@
 
 <!doctype html>
-<html lang="en">
+<html lang="hi">
 <head>
-  <meta charset="utf-8">
+  <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 
-  <title>New Year Rocket Wish</title>
+  <meta name="theme-color" content="#10132f">
+  <meta name="description" content="अपने दोस्तों और परिवार को नए साल 2027 की खास शुभकामनाएँ भेजें। रॉकेट जलाएँ और खुशियों का जश्न मनाएँ!">
+
+  <title>नव वर्ष 2027 की शुभकामनाएँ 🚀</title>
 
   <!-- Google Fonts -->
-  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;800&family=Orbitron:wght@500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Orbitron:wght@500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 
   <!-- CSS File -->
   <link rel="stylesheet" href="style.css">
@@ -16,60 +19,67 @@
 
 <body>
 
-  <canvas id="sky"></canvas>
+  <!-- Fireworks Background -->
+  <canvas id="sky" aria-hidden="true"></canvas>
 
   <!-- Audio Files -->
- <audio id="partyMusic" src="./new-year-party.mp3" loop preload="auto"></audio>
+  <audio id="partyMusic" src="./new-year-party.mp3" loop preload="auto"></audio>
 
-<audio id="crowdCheering" src="./crowd-cheering.mp3"></audio>
+  <audio id="crowdCheering" src="./crowd-cheering.mp3" preload="auto"></audio>
 
-<audio id="childGreeting" src="./child-greeting.mp3"></audio>
-  
+  <audio id="childGreeting" src="./child-greeting.mp3" preload="auto"></audio>
+
 
   <!-- Greeting Creation Form -->
   <form id="form">
 
-    <h1>Light up their 2027</h1>
+    <h1>अपने दोस्त के लिए 2027 को खास बनाएँ 🚀</h1>
 
     <p class="intro" id="introText">
-      A little spark, a big wish, and a celebration made just for someone special.
+      एक छोटी सी चिंगारी, एक प्यारी सी शुभकामना और किसी खास के लिए यादगार जश्न।
     </p>
 
     <input
       id="name"
+      type="text"
       maxlength="30"
-      placeholder="Friend's name"
-      aria-label="Friend's name"
+      placeholder="अपने दोस्त का नाम लिखें"
+      aria-label="दोस्त का नाम"
+      autocomplete="name"
+      required
     >
 
     <input
       id="wish"
+      type="text"
       maxlength="120"
-      placeholder="Your wish (optional)"
-      aria-label="Your wish"
+      placeholder="अपनी शुभकामना लिखें (वैकल्पिक)"
+      aria-label="आपकी शुभकामना"
     >
 
     <button type="submit" id="launchButton">
-      🚀 Launch their surprise
+      🚀 उनका सरप्राइज़ शुरू करें
     </button>
 
     <button type="button" id="make" class="secondary">
-      Create a personal share link ↗
+      अपने दोस्त के लिए शुभकामना लिंक बनाएँ ↗
     </button>
 
     <input
       id="link"
+      type="text"
       readonly
-      aria-label="Friend link"
+      aria-label="शुभकामना लिंक"
+      placeholder="आपका लिंक यहाँ दिखाई देगा"
       hidden
     >
 
     <button type="button" id="copyLink" class="secondary" hidden>
-      Copy link
+      लिंक कॉपी करें
     </button>
 
     <small id="hint">
-      Enter a name to create a greeting they can pass along.
+      अपने दोस्त का नाम लिखें और उसके लिए एक खास शुभकामना बनाएँ।
     </small>
 
   </form>
@@ -82,57 +92,62 @@
 
     <p id="text"></p>
 
-    <button id="again" class="secondary">
-      Create another greeting
+    <button id="again" class="secondary" type="button">
+      एक और शुभकामना बनाएँ
     </button>
 
-    <button id="showForward">
-      ✨ Pass the celebration to a friend
+    <button id="showForward" type="button">
+      ✨ अपनी खुशियाँ दोस्त के साथ बाँटें
     </button>
 
   </div>
 
 
   <!-- Forward Greeting -->
-  <section id="forward" aria-label="Forward a New Year wish">
+  <section id="forward" aria-label="नए साल की शुभकामना आगे भेजें">
 
-    <h3>Send the celebration forward ✨</h3>
+    <h3>अपनी खुशियाँ आगे बढ़ाएँ ✨</h3>
 
     <small>
-      Keep the good wishes moving. Make a fresh personal link for someone else.
+      किसी और खास व्यक्ति के लिए नया व्यक्तिगत शुभकामना लिंक बनाएँ।
     </small>
 
     <input
       id="nextName"
+      type="text"
       maxlength="30"
-      placeholder="Next friend's name"
+      placeholder="अगले दोस्त का नाम लिखें"
+      aria-label="अगले दोस्त का नाम"
     >
 
     <input
       id="nextWish"
+      type="text"
       maxlength="120"
-      placeholder="Add a wish (optional)"
+      placeholder="अपनी शुभकामना लिखें (वैकल्पिक)"
+      aria-label="अगले दोस्त के लिए शुभकामना"
     >
 
-    <button id="createForward">
-      Create their link
+    <button id="createForward" type="button">
+      उनका शुभकामना लिंक बनाएँ
     </button>
 
     <input
       id="forwardLink"
+      type="text"
       readonly
-      aria-label="Next friend's link"
+      aria-label="अगले दोस्त का शुभकामना लिंक"
       hidden
     >
 
-    <button id="copyForward" class="secondary" hidden>
-      Copy and share link
+    <button id="copyForward" class="secondary" type="button" hidden>
+      लिंक कॉपी करके भेजें
     </button>
 
     <small id="forwardHint"></small>
 
-    <button id="closeForward" class="secondary">
-      Back to greeting
+    <button id="closeForward" class="secondary" type="button">
+      वापस जाएँ
     </button>
 
   </section>
@@ -143,8 +158,11 @@
     id="scene"
     viewBox="0 0 360 320"
     preserveAspectRatio="xMidYMax meet"
+    role="img"
+    aria-label="बोतल में रखा हुआ रॉकेट और माचिस का डिब्बा"
   >
 
+    <!-- Ground -->
     <rect
       x="-400"
       y="292"
@@ -238,7 +256,7 @@
       id="box"
       role="button"
       tabindex="0"
-      aria-label="🚀 **रॉकेट जलाने के लिए नीचे दिए गए माचिस के डिब्बे को छुएँ।** ✨"
+      aria-label="रॉकेट जलाने के लिए माचिस के डिब्बे को छुएँ"
     >
 
       <rect
@@ -266,7 +284,7 @@
         font-weight="800"
         fill="#b01e3c"
       >
-        MATCHES
+        माचिस
       </text>
 
     </g>
