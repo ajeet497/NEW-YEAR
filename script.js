@@ -913,7 +913,7 @@ function load() {
   $('launchButton').hidden = true;
 
   $('hint').textContent =
-    'Touch the MATCHES box below to light your rocket.';
+    '🚀 रॉकेट जलाने के लिए नीचे दिए गए माचिस के डिब्बे को छुएँ। ✨';
 }
 
 window.addEventListener('hashchange', load);
