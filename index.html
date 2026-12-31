@@ -1,0 +1,315 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+
+  <title>New Year Rocket Wish</title>
+
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;800&family=Orbitron:wght@500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- CSS File -->
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+  <canvas id="sky"></canvas>
+
+  <!-- Audio Files -->
+  <audio id="partyMusic"
+         src="music/new-year-party.mp3"
+         preload="auto"
+         loop></audio>
+
+  <audio id="crowdCheering"
+         src="music/crowd-cheering.mp3"
+         preload="auto"></audio>
+
+  <audio id="childGreeting"
+         src="music/child-greeting.mp3"
+         preload="auto"></audio>
+
+
+  <!-- Greeting Creation Form -->
+  <form id="form">
+
+    <h1>Light up their 2027</h1>
+
+    <p class="intro" id="introText">
+      A little spark, a big wish, and a celebration made just for someone special.
+    </p>
+
+    <input
+      id="name"
+      maxlength="30"
+      placeholder="Friend's name"
+      aria-label="Friend's name"
+    >
+
+    <input
+      id="wish"
+      maxlength="120"
+      placeholder="Your wish (optional)"
+      aria-label="Your wish"
+    >
+
+    <button type="submit" id="launchButton">
+      🚀 Launch their surprise
+    </button>
+
+    <button type="button" id="make" class="secondary">
+      Create a personal share link ↗
+    </button>
+
+    <input
+      id="link"
+      readonly
+      aria-label="Friend link"
+      hidden
+    >
+
+    <button type="button" id="copyLink" class="secondary" hidden>
+      Copy link
+    </button>
+
+    <small id="hint">
+      Enter a name to create a greeting they can pass along.
+    </small>
+
+  </form>
+
+
+  <!-- Celebration Message -->
+  <div id="msg" aria-live="polite">
+
+    <h2 id="title"></h2>
+
+    <p id="text"></p>
+
+    <button id="again" class="secondary">
+      Create another greeting
+    </button>
+
+    <button id="showForward">
+      ✨ Pass the celebration to a friend
+    </button>
+
+  </div>
+
+
+  <!-- Forward Greeting -->
+  <section id="forward" aria-label="Forward a New Year wish">
+
+    <h3>Send the celebration forward ✨</h3>
+
+    <small>
+      Keep the good wishes moving. Make a fresh personal link for someone else.
+    </small>
+
+    <input
+      id="nextName"
+      maxlength="30"
+      placeholder="Next friend's name"
+    >
+
+    <input
+      id="nextWish"
+      maxlength="120"
+      placeholder="Add a wish (optional)"
+    >
+
+    <button id="createForward">
+      Create their link
+    </button>
+
+    <input
+      id="forwardLink"
+      readonly
+      aria-label="Next friend's link"
+      hidden
+    >
+
+    <button id="copyForward" class="secondary" hidden>
+      Copy and share link
+    </button>
+
+    <small id="forwardHint"></small>
+
+    <button id="closeForward" class="secondary">
+      Back to greeting
+    </button>
+
+  </section>
+
+
+  <!-- Rocket Scene -->
+  <svg
+    id="scene"
+    viewBox="0 0 360 320"
+    preserveAspectRatio="xMidYMax meet"
+  >
+
+    <rect
+      x="-400"
+      y="292"
+      width="1160"
+      height="60"
+      fill="#7a3f4d"
+    />
+
+    <rect
+      x="-400"
+      y="292"
+      width="1160"
+      height="7"
+      fill="#b76a62"
+    />
+
+
+    <!-- Rocket -->
+    <g id="rocket">
+
+      <path
+        d="M170 130V262"
+        stroke="#d9a35b"
+        stroke-width="5"
+      />
+
+      <rect
+        x="154"
+        y="70"
+        width="32"
+        height="70"
+        fill="#e8364f"
+      />
+
+      <path
+        d="M154 90l32-12v12l-32 12zM154 118l32-12v12l-32 12z"
+        fill="#ffc43d"
+      />
+
+      <path
+        d="M148 72L170 30l22 42z"
+        fill="#35b7a6"
+      />
+
+      <path
+        class="rocketFlame"
+        d="M158 140Q170 168 182 140Q178 166 170 174Q162 166 158 140Z"
+        fill="#ffb13b"
+        opacity=".92"
+      />
+
+      <path
+        class="rocketFlameCore"
+        d="M165 140Q170 155 175 140Q173 155 170 160Q167 155 165 140Z"
+        fill="#fff4b0"
+      />
+
+    </g>
+
+
+    <!-- Fuse -->
+    <path
+      id="fuse"
+      d="M176 140q4 20 26 18"
+      fill="none"
+      stroke="#e9e2cf"
+      stroke-width="3"
+      pathLength="1"
+      stroke-dasharray="1"
+    />
+
+    <circle
+      id="spark"
+      r="6"
+      fill="#ffd35a"
+      hidden
+    />
+
+
+    <!-- Bottle -->
+    <path
+      d="M158 170h24v30q22 12 22 34v50q0 10-10 10h-48q-10 0-10-10v-50q0-22 22-34z"
+      fill="#4fd08a55"
+      stroke="#8ff0b8"
+      stroke-width="3"
+    />
+
+
+    <!-- Matchbox -->
+    <g
+      id="box"
+      role="button"
+      tabindex="0"
+      aria-label="Touch the matches box to light the rocket"
+    >
+
+      <rect
+        x="248"
+        y="256"
+        width="78"
+        height="36"
+        rx="3"
+        fill="#ffc43d"
+      />
+
+      <rect
+        x="248"
+        y="282"
+        width="78"
+        height="10"
+        fill="#6b3526"
+      />
+
+      <text
+        x="287"
+        y="275"
+        text-anchor="middle"
+        font-size="15"
+        font-weight="800"
+        fill="#b01e3c"
+      >
+        MATCHES
+      </text>
+
+    </g>
+
+
+    <!-- Match Stick -->
+    <g id="match" transform="translate(262 244) rotate(70)">
+
+      <circle r="20" fill="transparent"/>
+
+      <path
+        d="M0 0v52"
+        stroke="#e8c38a"
+        stroke-width="5"
+      />
+
+      <ellipse
+        rx="5"
+        ry="7"
+        fill="#c9283e"
+      />
+
+      <path
+        id="flame"
+        d="M0-30C13-14 9 0 0 2-9 0-13-14 0-30z"
+        fill="#ff9d2e"
+        hidden
+      />
+
+    </g>
+
+  </svg>
+
+
+  <!-- JavaScript File -->
+  <script src="script.js"></script>
+
+</body>
+</html>
