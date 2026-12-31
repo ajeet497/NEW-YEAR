@@ -114,8 +114,8 @@ $('soundButton').addEventListener('click', async () => {
     partyMusic.volume = 0.5;
     await partyMusic.play();
 
-    musicPlaying = true;
-    button.textContent = '🔇 Turn sound off';
+   musicPlaying = true;
+button.hidden = true;
   } catch (error) {
     console.error('Music playback error:', error);
     button.textContent = 'Unable to play music';
